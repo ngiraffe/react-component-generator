@@ -3,6 +3,9 @@ import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { Window } from './components/Window';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
+import { useLocalStorageState } from './hooks/useLocalStorageState';
+import { parseProvider, parseApiKeys, parseHistory } from './utils/parseStored';
+import { addToHistory } from './utils/promptHistory';
 import type { Provider } from './types';
 import './App.css';
 
@@ -12,9 +15,18 @@ const PROVIDER_CONFIG = {
 } as const;
 
 function App() {
-  const [apiKey, setApiKey] = useState('');
+  const [apiKeys, setApiKeys] = useLocalStorageState<Record<Provider, string>>(
+    'rcg:apiKeys',
+    { anthropic: '', google: '' },
+    parseApiKeys,
+  );
+  const [promptHistory, setPromptHistory] = useLocalStorageState<string[]>(
+    'rcg:promptHistory',
+    [],
+    (raw) => (Array.isArray(raw) ? parseHistory(raw) : null),
+  );
   const [showKey, setShowKey] = useState(false);
-  const [provider, setProvider] = useState<Provider>('google');
+  const [provider, setProvider] = useLocalStorageState<Provider>('rcg:provider', 'google', parseProvider);
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
@@ -29,6 +41,7 @@ function App() {
       .catch(() => {});
   }, []);
 
+  const apiKey = apiKeys[provider];
   const hasEnvKey = envKeys[provider];
 
   const handleGenerate = (prompt: string) => {
@@ -36,12 +49,12 @@ function App() {
       alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
       return;
     }
+    setPromptHistory((prev) => addToHistory(prev, prompt));
     generate(prompt, apiKey || undefined, provider);
   };
 
   const handleProviderChange = (newProvider: Provider) => {
     setProvider(newProvider);
-    setApiKey('');
   };
 
   const activeProvider = PROVIDER_CONFIG[provider].label;
@@ -71,7 +84,7 @@ function App() {
 
         <main className="workspace">
           <Window title="무엇을 만들까요?" className="composer-panel">
-            <PromptInput onGenerate={handleGenerate} isLoading={isLoading} />
+            <PromptInput onGenerate={handleGenerate} isLoading={isLoading} history={promptHistory} />
           </Window>
 
           <Window title="실행 설정" className="settings-panel">
@@ -96,7 +109,7 @@ function App() {
                   id="api-key"
                   type={showKey ? 'text' : 'password'}
                   value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
+                  onChange={(e) => setApiKeys((prev) => ({ ...prev, [provider]: e.target.value }))}
                   placeholder={
                     hasEnvKey
                       ? '서버 키 사용 중 (직접 입력으로 덮어쓰기 가능)'

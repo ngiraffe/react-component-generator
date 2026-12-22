@@ -369,6 +369,7 @@ button.win-close:active {
 
 /* ───────── 예시 ───────── */
 
+.prompt-history,
 .prompt-examples {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -60,4 +60,17 @@ describe('PromptInput', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '컴포넌트 생성' })).toBeEnabled();
   });
+
+  it('최근 입력 목록이 있으면 버튼으로 보여주고 누르면 입력창에 채운다', async () => {
+    const user = userEvent.setup();
+    render(<PromptInput onGenerate={vi.fn()} isLoading={false} history={['프로필 카드', '검색 바']} />);
+
+    await user.click(screen.getByRole('button', { name: '검색 바' }));
+    expect(screen.getByRole('textbox')).toHaveValue('검색 바');
+  });
+
+  it('최근 입력이 없으면 해당 영역을 그리지 않는다', () => {
+    render(<PromptInput onGenerate={vi.fn()} isLoading={false} />);
+    expect(screen.queryByText('최근 입력')).not.toBeInTheDocument();
+  });
 });
