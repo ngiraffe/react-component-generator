@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
+import { StreamingCard } from './components/StreamingCard';
 import { Window } from './components/Window';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
 import { useLocalStorageState } from './hooks/useLocalStorageState';
@@ -26,12 +27,13 @@ function App() {
     (raw) => (Array.isArray(raw) ? parseHistory(raw) : null),
   );
   const [showKey, setShowKey] = useState(false);
+  const [pendingPrompt, setPendingPrompt] = useState('');
   const [provider, setProvider] = useLocalStorageState<Provider>('rcg:provider', 'google', parseProvider);
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
   });
-  const { components, isLoading, error, generate, removeComponent, clearAll } =
+  const { components, isLoading, streamingCode, error, generate, removeComponent, clearAll } =
     useComponentGenerator();
 
   useEffect(() => {
@@ -50,6 +52,7 @@ function App() {
       return;
     }
     setPromptHistory((prev) => addToHistory(prev, prompt));
+    setPendingPrompt(prompt);
     generate(prompt, apiKey || undefined, provider);
   };
 
@@ -166,16 +169,7 @@ function App() {
             </Window>
           )}
 
-          {isLoading && (
-            <Window title="생성 중" className="loading-card">
-              <div className="loading-inner" role="status">
-                <p>컴포넌트를 생성하고 있습니다...</p>
-                <div className="meter" aria-hidden="true">
-                  <div className="meter-fill" />
-                </div>
-              </div>
-            </Window>
-          )}
+          {isLoading && <StreamingCard prompt={pendingPrompt} code={streamingCode ?? ''} />}
 
           <div className="results-grid">
             {components.map((component) => (
