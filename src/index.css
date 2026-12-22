@@ -1,0 +1,52 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --desk: #0055aa;
+  --desk-alt: #0a5fb8;
+  --paper: #ffffff;
+  --ink: #000000;
+  --glow: #ff8800;
+  --glow-deep: #e67300;
+  --mist: #aaaaaa;
+  --mist-soft: #e4e4e4;
+}
+
+body {
+  font-family: Galmuri14, 'Malgun Gothic', ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  background: var(--desk);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--glow);
+  color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}

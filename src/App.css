@@ -1,0 +1,739 @@
+/* ───────── 레이아웃 ───────── */
+
+.app {
+  min-height: 100vh;
+}
+
+.menubar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+
+.menubar-brand {
+  padding: 0 8px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.menubar-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menubar-meta {
+  display: flex;
+  gap: 20px;
+}
+
+.menubar-meta div {
+  display: flex;
+  gap: 8px;
+}
+
+.menubar-meta dd {
+  padding: 0 8px;
+  background: var(--glow);
+  border: 2px solid var(--ink);
+  line-height: 1.2;
+}
+
+/* 바탕화면: 두 톤 디더링 */
+.desktop {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 40px 28px 72px;
+}
+
+body {
+  background: repeating-conic-gradient(var(--desk-alt) 0 25%, var(--desk) 0 50%) 0 0 / 4px 4px;
+}
+
+.hero {
+  margin-bottom: 36px;
+}
+
+.hero h1 {
+  max-width: 16em;
+  color: var(--paper);
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-shadow: 4px 4px 0 var(--ink);
+  text-wrap: balance;
+}
+
+.hero p {
+  max-width: 38em;
+  margin-top: 16px;
+  color: var(--paper);
+  line-height: 1.75;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 32px;
+  align-items: start;
+  margin-bottom: 32px;
+}
+
+/* ───────── 창 ───────── */
+
+.win {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  min-width: 0;
+}
+
+.win-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 34px;
+  padding: 0 8px;
+  border-bottom: 2px solid var(--ink);
+  /* 가운데 줄무늬 위에 닫기 상자, 제목, 시각을 종이색 판으로 얹는다 */
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 4px);
+  background-position: 0 50%;
+  background-size: 100% 14px;
+  background-repeat: no-repeat;
+}
+
+.win-close {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  padding: 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.win-close--idle {
+  cursor: default;
+}
+
+button.win-close:hover {
+  background: var(--glow);
+}
+
+button.win-close:active {
+  background: var(--ink);
+}
+
+.win-title,
+.win-meta {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 10px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win-title {
+  flex: 0 1 auto;
+  max-width: 70%;
+}
+
+.win-meta {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.win-meta--empty {
+  display: none;
+}
+
+.win-body {
+  min-width: 0;
+}
+
+.composer-panel .win-body,
+.settings-panel .win-body {
+  padding: 22px;
+}
+
+/* ───────── 폼 요소 ───────── */
+
+.prompt-section {
+  width: 100%;
+}
+
+.prompt-form {
+  display: grid;
+  gap: 12px;
+}
+
+.provider-select select,
+.api-key-field input,
+.prompt-textarea {
+  width: 100%;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  box-shadow: inset 3px 3px 0 var(--mist-soft);
+  color: var(--ink);
+}
+
+.prompt-textarea {
+  min-height: 140px;
+  padding: 14px 16px;
+  resize: vertical;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.prompt-textarea::placeholder,
+.api-key-field input::placeholder {
+  color: #5c5c5c;
+}
+
+.prompt-textarea:focus,
+.provider-select select:focus,
+.api-key-field input:focus {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+  background: #fff7ea;
+}
+
+.prompt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.prompt-hint {
+  color: #4a4a4a;
+}
+
+.provider-select,
+.api-key-input {
+  margin-bottom: 20px;
+}
+
+.api-key-input {
+  margin-bottom: 0;
+}
+
+.provider-select label,
+.api-key-input label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.provider-select select {
+  height: 42px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.api-key-field {
+  display: flex;
+  gap: 8px;
+}
+
+.api-key-field input {
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  font-family: GalmuriMono11, Galmuri14, monospace;
+  font-size: 11px;
+}
+
+.key-status {
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: var(--mist-soft);
+  border: 2px solid var(--ink);
+  line-height: 1.55;
+}
+
+.key-status--ready {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ───────── 버튼 ───────── */
+
+.btn-toggle-key,
+.btn-clear,
+.btn-refresh,
+.btn-regenerate,
+.btn-copy,
+.btn-generate {
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-toggle-key:hover,
+.btn-clear:hover,
+.btn-refresh:hover,
+.btn-regenerate:hover:not(:disabled),
+.btn-copy:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-toggle-key:active,
+.btn-clear:active,
+.btn-refresh:active,
+.btn-regenerate:active:not(:disabled),
+.btn-copy:active,
+.btn-generate:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.btn-generate {
+  height: 44px;
+  padding: 0 22px;
+  background: var(--glow);
+  font-size: 15px;
+}
+
+.btn-generate:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--glow);
+}
+
+.btn-generate:disabled,
+.btn-regenerate:disabled {
+  background: var(--mist);
+  border-color: #555555;
+  box-shadow: 3px 3px 0 #555555;
+  color: #3a3a3a;
+  cursor: not-allowed;
+}
+
+.btn-refresh {
+  width: 36px;
+  padding: 0;
+  font-size: 16px;
+}
+
+/* 데스크톱 위에 놓이는 버튼은 포커스 링이 흰색이어야 보인다 */
+.results-header :focus-visible {
+  outline-color: var(--paper);
+}
+
+/* ───────── 예시 ───────── */
+
+.prompt-examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 2px dashed var(--ink);
+}
+
+.examples-label {
+  grid-column: 1 / -1;
+}
+
+.example-chip {
+  min-height: 72px;
+  padding: 10px 12px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.example-chip:hover {
+  background: var(--glow);
+}
+
+.example-chip:active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ───────── 오류 · 로딩 · 빈 화면 ───────── */
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  margin-bottom: 32px;
+  background: var(--glow);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.error-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  background: var(--ink);
+  color: var(--glow);
+}
+
+.error-banner p {
+  line-height: 1.6;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.results-header h2 {
+  color: var(--paper);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.empty-inner {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 32px;
+}
+
+.empty-preview {
+  flex: 0 0 auto;
+  width: 280px;
+  max-width: 100%;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.empty-canvas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 14px;
+  background: radial-gradient(#9a9a9a 1px, transparent 1.5px) 0 0 / 12px 12px;
+}
+
+.empty-card {
+  height: 56px;
+  background: var(--paper);
+  border: 2px dashed var(--ink);
+}
+
+.empty-card--primary {
+  background: var(--glow);
+  border-style: solid;
+}
+
+.empty-card--wide {
+  grid-column: 1 / -1;
+  height: 44px;
+}
+
+.empty-copy {
+  min-width: 0;
+}
+
+.empty-copy h3 {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.empty-copy p {
+  max-width: 34em;
+  margin-top: 10px;
+  color: #3a3a3a;
+  line-height: 1.75;
+}
+
+.loading-card {
+  margin-bottom: 32px;
+}
+
+.loading-inner {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+}
+
+/* 블록이 한 칸씩 차오르는 진행 막대 */
+.meter {
+  height: 24px;
+  padding: 3px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.meter-fill {
+  width: 0;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--glow) 0 14px, transparent 14px 18px);
+  animation: meter-fill 2.4s steps(14) infinite;
+}
+
+@keyframes meter-fill {
+  to {
+    width: 100%;
+  }
+}
+
+/* ───────── 결과 창 ───────── */
+
+.results-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.card-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--mist-soft);
+  border-bottom: 2px solid var(--ink);
+}
+
+.card-tabs {
+  display: flex;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.tab {
+  min-height: 32px;
+  padding: 0 16px;
+  background: var(--paper);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.tab + .tab {
+  border-left: 2px solid var(--ink);
+}
+
+.tab:hover:not(.tab--active) {
+  background: var(--glow);
+}
+
+.tab--active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.card-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.card-actions .btn-refresh,
+.card-actions .btn-regenerate {
+  min-height: 32px;
+}
+
+.card-content {
+  min-height: 280px;
+}
+
+.preview-panel,
+.code-panel {
+  height: 100%;
+}
+
+.preview-render {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 340px;
+  padding: 36px;
+  background: radial-gradient(#9a9a9a 1px, transparent 1.5px) 0 0 / 16px 16px, var(--paper);
+}
+
+.preview-error {
+  padding: 12px 16px;
+  background: var(--glow);
+  border-top: 2px solid var(--ink);
+  font-family: GalmuriMono11, Galmuri14, monospace;
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 8px 14px;
+  background: var(--mist-soft);
+  border-bottom: 2px solid var(--ink);
+}
+
+.btn-copy {
+  min-height: 30px;
+  background: var(--glow);
+}
+
+.btn-copy:hover {
+  background: var(--ink);
+  color: var(--glow);
+}
+
+.code-block {
+  min-height: 320px;
+  margin: 0;
+  padding: 22px;
+  overflow-x: auto;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: GalmuriMono11, Galmuri14, monospace;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.code-block:focus-visible {
+  outline-color: var(--glow);
+  outline-offset: -6px;
+}
+
+/* ───────── 첫 진입 연출: 창이 차례로 열린다 ───────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace > .win {
+    animation: win-open 0.45s steps(6) backwards;
+  }
+
+  .workspace > .win:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .hero h1 {
+    animation: win-open 0.45s steps(6) backwards;
+  }
+}
+
+@keyframes win-open {
+  from {
+    clip-path: inset(0 100% 100% 0);
+  }
+  to {
+    clip-path: inset(0 -8px -8px 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter-fill {
+    width: 60%;
+    animation: none;
+  }
+}
+
+/* ───────── 반응형 ───────── */
+
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .menubar-name {
+    display: none;
+  }
+
+  .menubar-brand {
+    margin-right: auto;
+  }
+
+  .desktop {
+    padding: 28px 14px 56px;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+
+  .composer-panel .win-body,
+  .settings-panel .win-body {
+    padding: 16px;
+  }
+
+  .prompt-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-generate {
+    width: 100%;
+  }
+
+  .prompt-examples {
+    grid-template-columns: 1fr;
+  }
+
+  .empty-inner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px;
+  }
+
+  .empty-preview {
+    width: 100%;
+  }
+
+  .card-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-tabs .tab {
+    flex: 1;
+  }
+
+  .card-actions .btn-regenerate {
+    flex: 1;
+  }
+
+  .preview-render {
+    min-height: 240px;
+    padding: 18px;
+  }
+
+  .results-header {
+    align-items: flex-start;
+  }
+}
