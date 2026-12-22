@@ -223,7 +223,31 @@ button.win-close:active {
 }
 
 .prompt-hint {
+  flex: 1;
   color: #4a4a4a;
+}
+
+.prompt-counter {
+  padding: 0 8px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.prompt-counter--over {
+  background: var(--ink);
+  color: var(--glow);
+}
+
+.prompt-error {
+  padding: 8px 12px;
+  background: var(--glow);
+  border: 2px solid var(--ink);
+}
+
+.prompt-textarea[aria-invalid="true"] {
+  border-width: 4px;
 }
 
 .provider-select,
