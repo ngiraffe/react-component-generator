@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { StreamingCard } from './components/StreamingCard';
@@ -46,15 +46,19 @@ function App() {
   const apiKey = apiKeys[provider];
   const hasEnvKey = envKeys[provider];
 
-  const handleGenerate = (prompt: string) => {
-    if (!apiKey.trim() && !hasEnvKey) {
-      alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
-      return;
-    }
-    setPromptHistory((prev) => addToHistory(prev, prompt));
-    setPendingPrompt(prompt);
-    generate(prompt, apiKey || undefined, provider);
-  };
+  // 스트리밍 중 델타마다 App이 리렌더되므로, 카드가 memo로 건너뛰도록 참조를 고정한다.
+  const handleGenerate = useCallback(
+    (prompt: string) => {
+      if (!apiKey.trim() && !hasEnvKey) {
+        alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
+        return;
+      }
+      setPromptHistory((prev) => addToHistory(prev, prompt));
+      setPendingPrompt(prompt);
+      generate(prompt, apiKey || undefined, provider);
+    },
+    [apiKey, hasEnvKey, provider, setPromptHistory, generate],
+  );
 
   const handleProviderChange = (newProvider: Provider) => {
     setProvider(newProvider);
