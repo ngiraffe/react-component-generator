@@ -504,14 +504,28 @@ button.win-close:active {
   line-height: 1.75;
 }
 
-.loading-card {
+.streaming-card {
   margin-bottom: 32px;
 }
 
-.loading-inner {
-  display: grid;
-  gap: 14px;
-  padding: 22px;
+/* 스트리밍 중에는 높이를 제한하고 새 코드가 오면 아래로 스크롤한다 */
+.code-block--streaming {
+  max-height: 420px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stream-caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--glow);
+}
+
+.streaming-meter {
+  margin: 12px;
 }
 
 /* 블록이 한 칸씩 차오르는 진행 막대 */
@@ -761,4 +775,17 @@ button.win-close:active {
   .results-header {
     align-items: flex-start;
   }
+}
+
+/* 화면에는 숨기고 스크린리더에만 읽히는 텍스트 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
