@@ -22,6 +22,7 @@ bun run build        # tsc -b && vite build (타입 오류 확인용)
 
 - API 키 값을 클라이언트 응답, 로그, 에러 메시지에 절대 싣지 않는다. 키 존재 여부는 boolean으로만 노출한다 (`server/index.ts:151-152`).
 - `.env`는 커밋하지 않는다 (`.gitignore`). 키를 코드에 하드코딩하지 않는다.
+- 민감 파일 차단: `.env*`, `*credential*`, `*secret*`, `*.pem`, `*.key`, `.ssh/`, `.aws/`, `.npmrc` 등은 읽기/수정/출력을 하지 않는다. `.claude/settings.json`의 `permissions.deny`로 강제하며, 이 정책을 완화하거나 우회(`cat`, `Get-Content`, `printenv`, 심볼릭 링크, 다른 도구 경유)하지 않는다. 설정값 확인이 필요하면 사용자에게 묻는다. 새 민감 파일 유형이 생기면 deny 목록과 이 규칙을 함께 갱신한다.
 
 ### Do's & Don'ts
 
