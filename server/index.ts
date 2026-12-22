@@ -1,7 +1,7 @@
 import { stripCodeFences, ensureRenderCall } from './generator';
 import { withModelFallback } from './fallback';
 import { toNdjsonStream } from './stream';
-import { toUserError } from './errors';
+import { toUserError, UserFacingError } from './errors';
 
 // 우선순위 순서. 앞 모델이 실패하면 다음 모델로 폴백한다.
 const GOOGLE_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash'];
@@ -123,7 +123,7 @@ async function callGoogleModel(prompt: string, apiKey: string, model: string): P
 
   const candidate = data.candidates?.[0];
   if (candidate?.finishReason === 'MAX_TOKENS') {
-    throw new Error('생성된 코드가 너무 길어 잘렸습니다. 더 간단한 컴포넌트를 요청해주세요.');
+    throw new UserFacingError('생성된 코드가 너무 길어 잘렸습니다. 더 간단한 컴포넌트를 요청해주세요.');
   }
 
   return (
@@ -138,11 +138,15 @@ async function callGoogle(prompt: string, apiKey: string): Promise<string> {
 }
 
 // ───────── 스트리밍 ─────────
+// 업스트림이 이 시간 동안 아무 데이터도 보내지 않으면 연결을 끊는다.
+const STREAM_IDLE_TIMEOUT_MS = 30_000;
+
 // 업스트림 스트림을 연다. 상태 코드 에러는 여기서 던져 스트림 시작 전에 HTTP 에러로 응답할 수 있게 한다.
 
-async function openAnthropicStream(prompt: string, apiKey: string): Promise<ReadableStream<Uint8Array>> {
+async function openAnthropicStream(prompt: string, apiKey: string, signal: AbortSignal): Promise<ReadableStream<Uint8Array>> {
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
+    signal,
     headers: {
       'Content-Type': 'application/json',
       'x-api-key': apiKey,
@@ -163,11 +167,12 @@ async function openAnthropicStream(prompt: string, apiKey: string): Promise<Read
   return response.body;
 }
 
-async function openGoogleStream(prompt: string, apiKey: string, model: string): Promise<ReadableStream<Uint8Array>> {
+async function openGoogleStream(prompt: string, apiKey: string, model: string, signal: AbortSignal): Promise<ReadableStream<Uint8Array>> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`;
 
   const response = await fetch(url, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
@@ -236,8 +241,7 @@ const server = Bun.serve({
 
         return Response.json({ code }, { headers: CORS_HEADERS });
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        const { status, error } = toUserError(message);
+        const { status, error } = toUserError(err);
         return Response.json({ error }, { status, headers: CORS_HEADERS });
       }
     }
@@ -268,15 +272,14 @@ const server = Bun.serve({
 
         const upstream =
           provider === 'google'
-            ? await withModelFallback(GOOGLE_MODELS, (model) => openGoogleStream(prompt, resolvedKey, model))
-            : await openAnthropicStream(prompt, resolvedKey);
+            ? await withModelFallback(GOOGLE_MODELS, (model) => openGoogleStream(prompt, resolvedKey, model, req.signal))
+            : await openAnthropicStream(prompt, resolvedKey, req.signal);
 
-        return new Response(toNdjsonStream(upstream, provider), {
+        return new Response(toNdjsonStream(upstream, provider, { idleTimeoutMs: STREAM_IDLE_TIMEOUT_MS, signal: req.signal }), {
           headers: { ...CORS_HEADERS, 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-cache' },
         });
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        const { status, error } = toUserError(message);
+        const { status, error } = toUserError(err);
         return Response.json({ error }, { status, headers: CORS_HEADERS });
       }
     }
